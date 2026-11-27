@@ -1,0 +1,16 @@
+name: Stack check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose up -d --build
+      - run: curl --fail --retry 20 --retry-all-errors --retry-delay 2 http://127.0.0.1:8080/health
+      - if: always()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v
